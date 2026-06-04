@@ -29,10 +29,10 @@ We combined our translated rows with the newly generated examples for the missin
 To expand our 225-row baseline into a robust corpus large enough for training/fine-tuning an intent classification model, we wrote an automated data augmentation script using distilbert-base-uncased.
 
 ### How the Augmentation Loop Works:
-1.** Dynamic Target Scaling:** The script looks at each intent class individually. It loops through the text and generates variations until a class reaches a ceiling target of 1,000 rows.
-2. **Intent Anchor Word Protection (`INTENT_ANCHOR_WORDS`):** To stop the model from changing the core meaning of a phrase, we locked down critical business keywords (like "refund", "arrive", "suicide", "password", etc.). The script was banned from masking or replacing these words. For example, it could alter "when does the order arrive?" to "when does the package arrive?", but it could never replace the word "arrive".
-3.** Random Word Masking:** For standard words, the script inserts a `[MASK]` token and asks the model to predict the top 5 most contextually fitting synonyms.
-4.** De-duplication Check:** Every new sentence is normalized to lowercase and stripped of extra spaces. The code checks a running list and drops any exact duplicates to keep the data clean.
+**1. Dynamic Target Scaling:** The script looks at each intent class individually. It loops through the text and generates variations until a class reaches a ceiling target of 1,000 rows.\
+**2. Intent Anchor Word Protection (`INTENT_ANCHOR_WORDS`):** To stop the model from changing the core meaning of a phrase, we locked down critical business keywords (like "refund", "arrive", "suicide", "password", etc.). The script was banned from masking or replacing these words. For example, it could alter "when does the order arrive?" to "when does the package arrive?", but it could never replace the word "arrive".\
+**3. Random Word Masking:** For standard words, the script inserts a `[MASK]` token and asks the model to predict the top 5 most contextually fitting synonyms.\
+**4. De-duplication Check:** Every new sentence is normalized to lowercase and stripped of extra spaces. The code checks a running list and drops any exact duplicates to keep the data clean.
 
 ## 6. Augmentation Metrics and Analysis
 The final execution log of our MLM data augmentation engine generated the following row distribution results:
