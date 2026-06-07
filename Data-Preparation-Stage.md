@@ -61,7 +61,7 @@ see [`data_new_augmented_dataset.csv`](intent_classification_datasets/data_new_a
 * **Natural Stopping Thresholds:** The remaining categories (`payment`, `logistics`, etc.) leveled out between 685 and 980 rows. This happened because the script hit its safety execution limit (MAX_ATTEMPTS) and stopped generating rather than forcing lower-quality duplicate sentences into the data.
 * **Semantic Diversity:** The final dataset ([`data_new_augmented_dataset.csv`](intent_classification_datasets/data_new_augmented_dataset.csv)) contains broad variations in sentence length, alternative vocabulary, and natural grammar changes. This forces the to be developed intent classification model to learn the true context of a user's request instead of just memorizing single keywords.
 * **Splitting Readiness:** The clean distribution ensures that when we run a 70/15/15 split (Train, Validation, Test), every partition will have strong, balanced class representation with zero risk of data leakage.
-
+---
 **🎬 And that is a *raw-string* wrap on this stage!** \
 The text is clean, the data is balanced, and the tensors are locked and loaded. See you in the next wiki entry about System Architecture and AI Workflow 🚀
 
