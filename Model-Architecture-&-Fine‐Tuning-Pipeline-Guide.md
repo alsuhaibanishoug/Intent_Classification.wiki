@@ -8,7 +8,7 @@ Before committing to deep learning optimization loops, we conducted an initial t
 | **Classical ML Baselines** *(TF-IDF + SVM)* | • Ultra-lightweight<br>• Sub-millisecond latency<br>• Zero GPU overhead | • Fails on complex context<br>• Confuses semantic overlap<br>• Hard to catch multi-intents | **REJECTED** |
 | **Deep Learning Models** *(Custom Bi-LSTM / CNN)* | • Better sequence tracking<br>• Flexible structure | • Massive data requirement<br>• Overfits easily on small text rows<br>• Higher training compute | **REJECTED** |
 | **Pre-trained Transformers** *(`distilbert-base-uncased`)* | • High structural accuracy<br>• Native context understanding<br>• Performs well on small datasets | • Heavy initial size overhead<br>• Complex pipeline setup | **SELECTED ✅** |
-### The Strategic Trade-Off
+#### The Strategic Trade-Off
 When text training rows are scarce, training network embeddings from scratch causes the architecture to hallucinate or collapse into aggressive overfitting. The Transformer architecture allows us to leverage **Transfer Learning**. By initializing a model already pre-trained on billions of English sentences (`distilbert-base-uncased`), the network already understands general language mechanics. We only need to tune the topmost layers to recognize our specific 9 target storefront categories.\
 To meet our strict performance parameters, we selected **DistilBERT**:
 * **Latency Optimized:** It delivers 60% faster inference execution speeds than standard BERT on consumer CPUs.
@@ -59,11 +59,11 @@ This visual overview maps our production training and local inference workflow p
 ```
 # 🎛️ Hyperparameter Regularization & Overfitting Protections
 Because our expanded dataset contains contextually generated variations, an unregularized Transformer will quickly begin to memorize unique words rather than learning broad concepts. We configured specific training boundaries within the Hugging Face TrainingArguments to prevent this behavior.
-### 1. Weight Decay (`weight_decay=0.1`)
+#### 1. Weight Decay (`weight_decay=0.1`)
 Standard fine-tuning settings often set weight decay to `0.01`. We multiplied this penalty parameter by 10, locking it in at `0.1`. This introduces an \(L_{2}\) regularization penalty to the model’s loss function, forcing the neural network to keep its internal mathematical connection weights as close to zero as possible. This stops individual nodes from fixating too strongly on specific keywords.
-### 2. Learning Rate Moderation (`learning_rate=2e-5`)
+#### 2. Learning Rate Moderation (`learning_rate=2e-5`)
 We tuned our learning rate down to a highly stable, conservative `2e-5`. A higher learning rate risk causing **catastrophic forgetting**, where the model overwrites its massive pre-trained English language context library to force-fit the small training data patterns.
-### 3. Early Stopping Callback (`early_stopping_patience=2`)
+#### 3. Early Stopping Callback (`early_stopping_patience=2`)
 We integrated the `EarlyStoppingCallback` as a permanent optimization monitor during the training runtime loop. We configured `metric_for_best_model="eval_loss"` and `greater_is_better=False`, switching our tracking priority from standard validation accuracy to validation loss.\
 If the model updates its training parameters to the point where its validation loss ticks upward for **2 consecutive epochs,** the callback immediately cuts off training, intercepts further iterations, and reverts the model back to the state with the lowest recorded error.
 
