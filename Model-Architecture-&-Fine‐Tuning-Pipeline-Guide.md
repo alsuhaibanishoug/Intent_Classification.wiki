@@ -41,7 +41,8 @@ This visual overview maps our production training and local inference workflow p
 │  [ Epoch 3 ] ──> Loss: 0.001805 ──> Eval Loss: 0.002394 ──> Accuracy: 0.999160 ──> Status: OPTIMAL STEP ✅  │
 │  [ Epoch 4 ] ──> Loss: 0.001310 ──> Eval Loss: 0.002589 ──> Accuracy: 0.999160 ──> Status: Overshooting     │
 │  [ Epoch 5 ] ──> Loss: 0.000990 ──> Eval Loss: 0.002199 ──> Accuracy: 0.999160 ──> Status: Fluctuating      │
-│  [ Epoch 6 ] ──> Loss: 0.000942 ──> Eval Loss: 0.002187 ──> Accuracy: 0.999160 ──> Status: Final Checkpoint │                                                           │                                                                                                             │                                                
+│  [ Epoch 6 ] ──> Loss: 0.000942 ──> Eval Loss: 0.002187 ──> Accuracy: 0.999160 ──> Status: Final Checkpoint |
+|                                                                                                             |
 │  * Automatically reloads Best Epoch Checkpoint State                                                        │
 └─────────────────────┬───────────────────────────────────────────────────────────────────────────────────────┘
                       │
