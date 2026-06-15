@@ -50,7 +50,7 @@ This visual overview maps our production training and local inference workflow p
           [ model.save_pretrained() ] ──> Compiles clean config.json & weights
                       │
                       ▼
-   [ Local Deployment Workflow ] (ONNX Runtime / Downgraded Transformers)
+         [ Local Deployment Workflow ] 
                       │
                       ▼
    [ Post-Processing Softmax Layer ] ──> Generates Top 3 Sorted Intents
