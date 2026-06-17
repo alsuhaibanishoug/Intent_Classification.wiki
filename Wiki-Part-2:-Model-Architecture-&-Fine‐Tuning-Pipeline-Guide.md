@@ -28,8 +28,8 @@ While both models appeared flawless during offline evaluation, their performance
 
 During the validation phase, both classical classifiers were trained on our processed and augmented training datasets. The static metrics indicated complete mastery over the dataset:
 
-*   **Training Accuracy:** `0.9942`
-*   **Validation Accuracy:** `0.9915`
+*   **Training Accuracy:** `0.9965`
+*   **Validation Accuracy:** `0.9958`
 *   **Holdout Test Accuracy:** `0.9908`
 
 However, when we subjected these saved pipeline binaries (`.pkl`) to live interactive user inputs inside `predict.py`, the system suffered from severe behavioral defects:
