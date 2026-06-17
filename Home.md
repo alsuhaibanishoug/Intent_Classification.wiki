@@ -1,11 +1,3 @@
-Welcome to the Intent_Classification wiki!\
-Here you can know more about Intent_Classification and as how to use it, and how we designed it!
-
-See:
-1. **[Wiki Part 1: Data Preparation Stage](https://github.com/alsuhaibanishoug/Intent_Classification/wiki/Wiki-Part-1:-Data-Preparation-Stage)**
-2. **[Wiki Part 2: Model Architecture & Fine‐Tuning Pipeline Guide](https://github.com/alsuhaibanishoug/Intent_Classification/wiki/Wiki-Part-2:-Model-Architecture-&-Fine%E2%80%90Tuning-Pipeline-Guide)**
-3. **[Wiki Part 3: Local Evaluation & Latency Benchmarks Guide](https://github.com/alsuhaibanishoug/Intent_Classification/wiki/Wiki-Part-3:-Local-Evaluation-&-Latency-Benchmarks-Guide)**
----
 # 🗺️ Intent Classification Project Technical Documentation
 
 Welcome to the central engineering wiki for the **Multi-Class Intent Classification Engine**. This documentation outlines our end-to-end development cycle, from raw client-data restructuring to optimizing deep learning pipelines for production deployment.
@@ -55,6 +47,6 @@ This technical wiki is broken down into three logical phases. Click on any secti
 ## 📂 Quick-Access Repository Directory
 
 If you want to view the source code directly from the main code branch, explore these file groupings:
-*   📁 **[`intent_classification_datasets/`](https://github.com)**: Tracks the full file-by-file dataset evolution from the original raw audit up to the final MLM augmented matrix.
-*   📁 **[`notebooks/`](https://github.com)**: Contains our separate notebooks for automated data augmentation, data health analysis, and the PyTorch fine-tuning loop.
-*   📄 **[`predict.py`](https://github.com)**: The live, interactive CLI inference environment.
+*   📁 **[`intent_classification_datasets/`](https://github.com/alsuhaibanishoug/Intent_Classification/tree/16aa58e111bb0df9a7882af9ce9fa26cd0237992/intent_classification_datasets)**: Tracks the full file-by-file dataset evolution from the original raw audit up to the final MLM augmented matrix.
+*   📁 **[`notebooks/`](https://github.com/alsuhaibanishoug/Intent_Classification/tree/16aa58e111bb0df9a7882af9ce9fa26cd0237992/Notebooks)**: Contains our separate notebooks for automated data augmentation, data health analysis, and the PyTorch fine-tuning loop.
+*   📄 **[`predict.py`](https://github.com/alsuhaibanishoug/Intent_Classification/blob/16aa58e111bb0df9a7882af9ce9fa26cd0237992/predict.py)**: The live, interactive CLI inference environment.
