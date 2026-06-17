@@ -1,21 +1,23 @@
 This wiki entry documents the model selection, architectural engineering, training configurations, and the core end-to-end Machine Learning workflow designed to transition our dataset into a high-speed production intent classifier.
+
 # 🏗️ Architectural Paradigm Selection: Why Transformers?
 
----
 Before committing to deep learning optimization loops, we conducted an initial trade-off matrix evaluating three primary methodology paths against the explicit constraints defined in our project brief: **Minimal baseline text volume, low-latency execution constraints, and cost-efficient CPU production deployment.**
-
 
 | Architecture Path | Pros | Cons | Decision Verdict |
 | :--- | :--- | :--- | :--- |
 | **Classical ML Baselines** *(TF-IDF + SVM)* | • Ultra-lightweight<br>• Sub-millisecond latency<br>• Zero GPU overhead | • Fails on complex context<br>• Confuses semantic overlap<br>• Hard to catch multi-intents | **REJECTED** |
 | **Deep Learning Models** *(Custom Bi-LSTM / CNN)* | • Better sequence tracking<br>• Flexible structure | • Massive data requirement<br>• Overfits easily on small text rows<br>• Higher training compute | **REJECTED** |
 | **Pre-trained Transformers** *(`distilbert-base-uncased`)* | • High structural accuracy<br>• Native context understanding<br>• Performs well on small datasets | • Heavy initial size overhead<br>• Complex pipeline setup | **SELECTED ✅** |
+
 #### The Strategic Trade-Off
-When text training rows are scarce, training network embeddings from scratch causes the architecture to hallucinate or collapse into aggressive overfitting. The Transformer architecture allows us to leverage **Transfer Learning**. By initializing a model already pre-trained on billions of English sentences (`distilbert-base-uncased`), the network already understands general language mechanics. We only need to tune the topmost layers to recognize our specific 9 target storefront categories.\
+When text training rows are scarce, training network embeddings from scratch causes the architecture to hallucinate or collapse into aggressive overfitting. The Transformer architecture allows us to leverage **Transfer Learning**. By initializing a model already pre-trained on billions of English sentences (`distilbert-base-uncased`), the network already understands general language mechanics. We only need to tune the topmost layers to recognize our specific 9 target storefront categories.
+
 To meet our strict performance parameters, we selected **DistilBERT**:
-* **Latency Optimized:** It delivers 60% faster inference execution speeds than standard BERT on consumer CPUs.
-* **Cost Efficient:** It retains 95% of standard BERT's cognitive semantic accuracy while maintaining a 40% smaller physical memory footprint (around 268MB), heavily dropping local RAM hosting costs.
----
+*   **Latency Optimized:** It delivers 60% faster inference execution speeds than standard BERT on consumer CPUs.
+*   **Cost Efficient:** It retains 95% of standard BERT's cognitive semantic accuracy while maintaining a 40% smaller physical memory footprint (around 268MB), heavily dropping local RAM hosting costs.
+
+
 ## 🔬 Empirical Discovery: The Over-Optimization & Inference Failure of Classical ML
 
 Before finalizing our production pipeline on a Transformer-based architecture, we conducted baseline benchmarking experiments using two classical Machine Learning models: **Multinomial Naïve Bayes** and **Logistic Regression (L2 Regularized)**. 
@@ -33,16 +35,18 @@ During the validation phase, both classical classifiers were trained on our proc
 However, when we subjected these saved pipeline binaries (`.pkl`) to live interactive user inputs inside `predict.py`, the system suffered from severe behavioral defects:
 
 1.  **Extreme Under-Confidence:** Even when a live query was categorized into the correct target intent bucket, the winning confidence scores were exceptionally flat—frequently hovering between `0.17` and `0.57`. This fell far below our operational `requires_human_review` threshold of `0.75`, effectively flagging 100% of standard production traffic for manual human review.
-2.  **Catastrophic Mislabeling:** When users entered queries utilizing altered phrasing styles, corporate prose, or technical jargon, both models completely broke down, routing intents like `returns` or financial `payment` queries into unrelated buckets like `general_question` or `complaint`.
+2.  **Catastrophic Mislabeling:** When users entered queries utilizing altered phrasing styles, corporate prose, or technical jargon, both models completely broke down, routing critical safety intents like `self_harm_or_suicide_risk` or financial `payment` queries into unrelated generic buckets.
 
----
 
-sample of predicted phrases from Classical ML (Naïve Bayes) and Deep Learning Transformers (DistilBERT)
+### 💻 Comparative Inference Case Study: Classical ML vs. DistilBERT
+
+Below is an authentic execution log snapshot comparing the uncalibrated, keyword-dependent predictions of **Naïve Bayes / Logistic Regression** against the robust, deep semantic understanding of our fine-tuned **DistilBERT** engine.
 
 ```text
-
  ------------------------------------------------------------------   ------------------------------------------------------------------
-                                                                    |
+
+| CLASSICAL ML INFERENCE (UNIFORM COLLAPSE)                        | | TRANSFORMER DISTILBERT INFERENCE (PRODUCTION ENGINE)            |
+ ------------------------------------------------------------------   ------------------------------------------------------------------
 Enter a test customer phrase: Your checkout system ate my balance   | Enter a test customer phrase: Your checkout system ate my balance 
 but didn't hand over a receipt.                                     | but didn't hand over a receipt.
                                                                     |
@@ -61,19 +65,19 @@ Model Output Response JSON:                                         | Model Outp
         },                                                          |         },
         {                                                           |         {
             "intent": "payment",                                    |             "intent": "complaint",
-            "confidence": 0.19                                      |             "confidence": 0.0
+            "confidence": 0.19                                      |             "confidence": 0.00
         }                                                           |         }
     ],                                                              |     ],
     "requires_human_review": true                                   |     "requires_human_review": false
 }                                                                   | }
-------------------------------------------------------------------     ------------------------------------------------------------------ 
-
-
-
+ ------------------------------------------------------------------   ------------------------------------------------------------------ 
 ```
 
+### 🎯 The Verdict: Structural Context over Word-Matching
 
----
+This empirical experiment proved that classical machine learning models suffer from severe **covariate shift**—they are accurate but incredibly fragile when real-world human phrasing deviates from the training vocabulary. 
+
+
 # 🛠️ The End-to-End AI/ML Engineering Workflow
 This visual overview maps our production training and local inference workflow pipeline from text file loading to live customer client response execution.
 
