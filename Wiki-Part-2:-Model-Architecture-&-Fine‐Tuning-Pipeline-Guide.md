@@ -40,12 +40,12 @@ However, when we subjected these saved pipeline binaries (`.pkl`) to live intera
 
 ### 💻 Comparative Inference Case Study: Classical ML vs. DistilBERT
 
-Below is an authentic execution log snapshot comparing the uncalibrated, keyword-dependent predictions of **Naïve Bayes / Logistic Regression** against the robust, deep semantic understanding of our fine-tuned **DistilBERT** engine.
+Below is an authentic execution log snapshot comparing the uncalibrated, keyword-dependent predictions of **Naïve Bayes** against our fine-tuned **DistilBERT** engine.
 
 ```text
  ------------------------------------------------------------------   ------------------------------------------------------------------
 
-| CLASSICAL ML INFERENCE (UNIFORM COLLAPSE)                        | | TRANSFORMER DISTILBERT INFERENCE (PRODUCTION ENGINE)            |
+| CLASSICAL ML INFERENCE                                          |   | TRANSFORMER DISTILBERT INFERENCE                               |
  ------------------------------------------------------------------   ------------------------------------------------------------------
 Enter a test customer phrase: Your checkout system ate my balance   | Enter a test customer phrase: Your checkout system ate my balance 
 but didn't hand over a receipt.                                     | but didn't hand over a receipt.
@@ -71,6 +71,31 @@ Model Output Response JSON:                                         | Model Outp
     "requires_human_review": true                                   |     "requires_human_review": false
 }                                                                   | }
  ------------------------------------------------------------------   ------------------------------------------------------------------ 
+Enter a test customer phrase: This didn't work out at all, please   | Enter a test customer phrase: This didn't work out at all, please 
+clear the charge and put the funds back on my card.                 | clear the charge and put the funds back on my card.
+                                                                    |
+Model Output Response JSON:                                         | Model Output Response JSON:
+{                                                                   | {
+    "predicted_intent": "refund",                                   |     "predicted_intent": "refund",
+    "confidence": 0.0.4,                                            |     "confidence": 1.0,
+    "top_3_intents": [                                              |     "top_3_intents": [
+        {                                                           |         {
+            "intent": "refund",                                     |             "intent": "refund",
+            "confidence": 0.4                                       |             "confidence": 1.0
+        },                                                          |         },
+        {                                                           |         {
+            "intent": "technical_support",                          |             "intent": "complaint",
+            "confidence": 0.22                                      |             "confidence": 0.0
+        },                                                          |         },
+        {                                                           |         {
+            "intent": "payment",                                    |             "intent": "general_question",
+            "confidence": 0.15                                      |             "confidence": 0.0
+        }                                                           |         }
+    ],                                                              |     ],
+    "requires_human_review": true                                   |     "requires_human_review": false
+}                                                                   | }
+------------------------------------------------------------------     ------------------------------------------------------------------ 
+
 ```
 
 ### 🎯 The Verdict: Structural Context over Word-Matching
