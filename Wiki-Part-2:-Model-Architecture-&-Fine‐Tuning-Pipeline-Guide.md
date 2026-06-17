@@ -1,5 +1,7 @@
 This wiki entry documents the model selection, architectural engineering, training configurations, and the core end-to-end Machine Learning workflow designed to transition our dataset into a high-speed production intent classifier.
 # 🏗️ Architectural Paradigm Selection: Why Transformers?
+
+---
 Before committing to deep learning optimization loops, we conducted an initial trade-off matrix evaluating three primary methodology paths against the explicit constraints defined in our project brief: **Minimal baseline text volume, low-latency execution constraints, and cost-efficient CPU production deployment.**
 
 
@@ -13,7 +15,65 @@ When text training rows are scarce, training network embeddings from scratch cau
 To meet our strict performance parameters, we selected **DistilBERT**:
 * **Latency Optimized:** It delivers 60% faster inference execution speeds than standard BERT on consumer CPUs.
 * **Cost Efficient:** It retains 95% of standard BERT's cognitive semantic accuracy while maintaining a 40% smaller physical memory footprint (around 268MB), heavily dropping local RAM hosting costs.
+---
+## 🔬 Empirical Discovery: The Over-Optimization & Inference Failure of Classical ML
 
+Before finalizing our production pipeline on a Transformer-based architecture, we conducted baseline benchmarking experiments using two classical Machine Learning models: **Multinomial Naïve Bayes** and **Logistic Regression (L2 Regularized)**. 
+
+While both models appeared flawless during offline evaluation, their performance collapsed during live, out-of-distribution inference testing. This empirical failure became our core justification for transitioning to a deep-learning paradigm.
+
+### 📊 The Training Illusion vs. Real-World Failure
+
+During the validation phase, both classical classifiers were trained on our processed and augmented training datasets. The static metrics indicated complete mastery over the dataset:
+
+*   **Training Accuracy:** `0.9942`
+*   **Validation Accuracy:** `0.9915`
+*   **Holdout Test Accuracy:** `0.9908`
+
+However, when we subjected these saved pipeline binaries (`.pkl`) to live interactive user inputs inside `predict.py`, the system suffered from severe behavioral defects:
+
+1.  **Extreme Under-Confidence:** Even when a live query was categorized into the correct target intent bucket, the winning confidence scores were exceptionally flat—frequently hovering between `0.17` and `0.57`. This fell far below our operational `requires_human_review` threshold of `0.75`, effectively flagging 100% of standard production traffic for manual human review.
+2.  **Catastrophic Mislabeling:** When users entered queries utilizing altered phrasing styles, corporate prose, or technical jargon, both models completely broke down, routing intents like `returns` or financial `payment` queries into unrelated buckets like `general_question` or `complaint`.
+
+---
+
+sample of predicted phrases from Classical ML (Naïve Bayes) and Deep Learning Transformers (DistilBERT)
+
+```text
+
+ ------------------------------------------------------------------   ------------------------------------------------------------------
+                                                                    |
+Enter a test customer phrase: Your checkout system ate my balance   | Enter a test customer phrase: Your checkout system ate my balance 
+but didn't hand over a receipt.                                     | but didn't hand over a receipt.
+                                                                    |
+Model Output Response JSON:                                         | Model Output Response JSON:
+{                                                                   | {
+    "predicted_intent": "complaint",                                |     "predicted_intent": "payment",
+    "confidence": 0.29,                                             |     "confidence": 0.98,
+    "top_3_intents": [                                              |     "top_3_intents": [
+        {                                                           |         {
+            "intent": "complaint",                                  |             "intent": "payment",
+            "confidence": 0.29                                      |             "confidence": 0.98
+        },                                                          |         },
+        {                                                           |         {
+            "intent": "technical_support",                          |             "intent": "technical_support",
+            "confidence": 0.26                                      |             "confidence": 0.02
+        },                                                          |         },
+        {                                                           |         {
+            "intent": "payment",                                    |             "intent": "complaint",
+            "confidence": 0.19                                      |             "confidence": 0.0
+        }                                                           |         }
+    ],                                                              |     ],
+    "requires_human_review": true                                   |     "requires_human_review": false
+}                                                                   | }
+------------------------------------------------------------------     ------------------------------------------------------------------ 
+
+
+
+```
+
+
+---
 # 🛠️ The End-to-End AI/ML Engineering Workflow
 This visual overview maps our production training and local inference workflow pipeline from text file loading to live customer client response execution.
 
