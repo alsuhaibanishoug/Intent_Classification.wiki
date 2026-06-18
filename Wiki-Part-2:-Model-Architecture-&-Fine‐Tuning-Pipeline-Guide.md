@@ -6,7 +6,7 @@ Before committing to deep learning optimization loops, we conducted an initial t
 
 | Architecture Path | Pros | Cons | Decision Verdict |
 | :--- | :--- | :--- | :--- |
-| **Classical ML Baselines** *(TF-IDF + SVM)* | • Ultra-lightweight<br>• Sub-millisecond latency<br>• Zero GPU overhead | • Fails on complex context<br>• Confuses semantic overlap<br>• Hard to catch multi-intents | **REJECTED** |
+| **Classical ML Baselines** *(TF-IDF + Logistic Regression)* | • Ultra-lightweight<br>• Sub-millisecond latency<br>• Zero GPU overhead | • Fails on complex context<br>• Confuses semantic overlap<br>• Hard to catch multi-intents | **REJECTED** |
 | **Deep Learning Models** *(Custom Bi-LSTM / CNN)* | • Better sequence tracking<br>• Flexible structure | • Massive data requirement<br>• Overfits easily on small text rows<br>• Higher training compute | **REJECTED** |
 | **Pre-trained Transformers** *(`distilbert-base-uncased`)* | • High structural accuracy<br>• Native context understanding<br>• Performs well on small datasets | • Heavy initial size overhead<br>• Complex pipeline setup | **SELECTED ✅** |
 
