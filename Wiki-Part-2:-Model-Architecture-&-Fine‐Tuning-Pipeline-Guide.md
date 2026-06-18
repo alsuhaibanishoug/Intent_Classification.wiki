@@ -20,22 +20,22 @@ To meet our strict performance parameters, we selected **DistilBERT**:
 
 ## 🔬 Empirical Discovery: The Over-Optimization & Inference Failure of Classical ML
 
-Before finalizing our production pipeline on a Transformer-based architecture, we conducted baseline benchmarking experiments using two classical Machine Learning models: **Multinomial Naïve Bayes** and **Logistic Regression (L2 Regularized)**. 
+Before finalizing our production pipeline on a Transformer-based architecture, we conducted baseline benchmarking experiments using a classical Machine Learning model **Multinomial Naïve Bayes**. 
 
-While both models appeared flawless during offline evaluation, their performance collapsed during live, out-of-distribution inference testing. This empirical failure became our core justification for transitioning to a deep-learning paradigm.
+While the models appeared flawless during offline evaluation, the performance collapsed during live, out-of-distribution inference testing. This failure became our core justification for transitioning to a deep-learning paradigm.
 
 ### 📊 The Training Illusion vs. Real-World Failure
 
-During the validation phase, both classical classifiers were trained on our processed and augmented training datasets. The static metrics indicated complete mastery over the dataset:
+During the validation phase, the classical classifiers were trained on our processed and augmented training datasets. The static metrics indicated complete mastery over the dataset:
 
 *   **Training Accuracy:** `0.9965`
 *   **Validation Accuracy:** `0.9958`
 *   **Holdout Test Accuracy:** `0.9908`
 
-However, when we subjected these saved pipeline binaries (`.pkl`) to live interactive user inputs inside `predict.py`, the system suffered from severe behavioral defects:
+However, when subjected to live interactive user inputs inside `predict.py`, the system suffered from severe behavioral defects:
 
 1.  **Extreme Under-Confidence:** Even when a live query was categorized into the correct target intent bucket, the winning confidence scores were exceptionally flat—frequently hovering between `0.17` and `0.57`. This fell far below our operational `requires_human_review` threshold of `0.75`, effectively flagging 100% of standard production traffic for manual human review.
-2.  **Catastrophic Mislabeling:** When users entered queries utilizing altered phrasing styles, corporate prose, or technical jargon, both models completely broke down, routing critical safety intents like `self_harm_or_suicide_risk` or financial `payment` queries into unrelated generic buckets.
+2.  **Catastrophic Mislabeling:** When users entered queries utilizing altered phrasing styles, corporate prose, or technical jargon, the model broke down, routing intents like `return` or `payment` queries into unrelated generic buckets.
 
 
 ### 💻 Comparative Inference Case Study: Classical ML vs. DistilBERT
