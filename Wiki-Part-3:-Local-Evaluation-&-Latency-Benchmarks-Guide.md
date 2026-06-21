@@ -1,50 +1,84 @@
-This wiki entry documents the local evaluation phase. We tested our final saved model against a completely clean holdout dataset of 1,191 test examples to measure its real-world inference speed (latency) and classification accuracy.
+This wiki entry documents the local evaluation phase. We tested the final saved model against a clean holdout test dataset to measure real-world inference speed (latency), classification performance, and common intent misclassifications.
+
 ## ⏱️ Local Evaluation Blueprint
 
 ```text
 ========================================================================================
 STEP 1: RECONNAISSANCE & ENVIRONMENT INITIALIZATION
- └── Isolate model directory from active PyTorch runtime training modules.
- └── Pull independent holdout 'test_cleaned.csv' (never seen during optimization/augmentation).
+ └── Load the saved fine-tuned model from the local model directory.
+ └── Load the fixed holdout test file: 'test_02.csv'.
+ └── Confirm that the model label mapping matches the labels in the test dataset.
 
 STEP 2: CACHE WARM-UP & STABILIZATION LAYER
- └── Pass a baseline dummy sentence through the local CPU memory layout.
- └── Initialize hardware buffers to prevent first-run latency spikes from skewing metrics.
+ └── Run warm-up predictions before timing begins.
+ └── Initialize model memory and runtime components.
+ └── Exclude warm-up requests from latency measurements.
 
 STEP 3: ISOLATED TIME-DELTA CAPTURE
- └── Enforce 'torch.no_grad()' to disable gradient memory overhead.
- └── Wrap tokenization and model inference passes inside 'time.perf_counter()' brackets.
- └── Compute statistical benchmarks: Mean Latency, P95, and P99 metrics.
+ └── Tokenize each message using max_length=64.
+ └── Use 'torch.inference_mode()' to disable gradient tracking.
+ └── Measure model inference using 'time.perf_counter()'.
+ └── Synchronize GPU timing when CUDA is available.
+ └── Compute minimum, mean, median, P95, P99, maximum latency, and throughput.
 
 STEP 4: METRIC EVALUATION COMPILATION
- └── Run 'scikit-learn' classification logic to measure final test dataset predictions.
- └── Extract Precision, Recall, and F1-Scores for the 9 production intent classes.
+ └── Generate predicted labels and probability scores for the holdout test dataset.
+ └── Calculate accuracy, macro precision, macro recall, macro F1-score, and ROC-AUC.
+ └── Generate a class-level classification report and confusion matrix.
 ========================================================================================
 ```
 
-## ⏱️ Post-Execution Update: Latency & Speed Performance
-The local benchmark script ran directly on our local MacBook CPU. It achieved the following execution speeds:
+## ⏱️ Local Inference Latency Evaluation
+
+The local benchmark script measures inference latency after warm-up predictions have completed.\
+The following latency statistics are reported:
 
 ```text
 ========================================================================================
                         INFERENCE LATENCY BENCHMARK REPORT
 ========================================================================================
-Total Queries Tested  : 1191
-Minimum Latency       : 12.22 ms
-Average Latency (Mean): 13.97 ms
-95th Percentile (P95) : 15.97 ms
-99th Percentile (P99) : 17.62 ms
-Maximum Latency       : 21.87 ms
-Throughput Capability : 71 requests/second (approx)
+Total Queries Tested  : 89
+Minimum Latency       : 4.04 ms/sample
+Median Latency        : 4.49 ms/sample
+Average Latency Mean  : 4.74 ms/sample
+95th Percentile P95   : 5.88 ms/sample
+99th Percentile P99   : 5.88 ms/sample
+Maximum Latency       : 5.88 ms/sample
+Estimated Throughput  : 210.8 samples/second
 ========================================================================================
 ```
 ### 🧠 Latency Insights:
-* **Blazing Fast CPU Speeds:** Our average latency of **13.97 ms** means the model is exceptionally lightweight, completely satisfying our project constraint for fast, cost-effective CPU hosting.\
-* **Rock-Solid Stability (P95):** The 95th Percentile (P95) sits at just **15.97 ms**. This means 95% of incoming customer requests will receive a response in under 16 milliseconds, guaranteeing zero noticeable delay for our users.\
-* **High Throughput:** The engine is capable of processing approximately **71 requests per second** simultaneously on a single standard machine core.
+* **Warm-Up Protection:**
+ Initial warm-up predictions are excluded because first-run model initialization can create unusually high latency values.
 
-## 📊 Post-Execution Update: Classification Performance Matrix
-The model was evaluated against the clean, un-augmented holdout test dataset. It achieved perfect generalization metrics across all intent groups:
+* **Average Latency:** 
+Mean latency represents the average inference time per customer message.
+
+* **P95 and P99 Latency:**
+These values show tail latency. For example, P95 indicates that 95% of requests complete at or below that time.
+
+* **Throughput:** 
+Estimated throughput represents the approximate number of messages the model can process per second in the tested local environment.
+
+* **Hardware Dependency:**
+Latency values can vary depending on CPU, GPU availability, memory, operating system, Python environment, and batch size.
+
+
+## 📊 Classification Performance Evaluation
+The model was evaluated against thetest dataset. It achieved good generalization metrics across all intent groups:
+``` text
+========================================================================================
+                        INTEGRATED CLASSIFICATION PERFORMANCE MATRIX
+========================================================================================
+Final System Test Accuracy : 0.9213
+Overall Macro Precision    : 0.9236
+Overall Macro Recall       : 0.9160
+Macro-Averaged ROC-AUC     : 0.9901
+Weighted-Averaged ROC-AUC  : 0.9908
+========================================================================================
+```
+
+**Detailed Class-by-Class Performance Matrix**
 
 ```text
 ========================================================================================
@@ -52,25 +86,35 @@ The model was evaluated against the clean, un-augmented holdout test dataset. It
 ========================================================================================
                            precision    recall  f1-score   support
 
-            complaint        1.0000    1.0000    1.0000       150
-     general_question        1.0000    1.0000    1.0000       147
-            logistics        1.0000    1.0000    1.0000       103
-              payment        1.0000    1.0000    1.0000       115
-      product_inquiry        1.0000    1.0000    1.0000       133
-               refund        1.0000    1.0000    1.0000       138
-self_harm_or_suicide_risk    1.0000    1.0000    1.0000       150
-    technical_support        1.0000    1.0000    1.0000       150
-              unknown        1.0000    1.0000    1.0000       105
+            complaint        1.0000    0.8889    0.9412        9
+     general_question        0.9167    1.0000    0.9565       11
+            logistics        1.0000    0.8000    0.8889       10
+              payment        0.8889    0.8889    0.8889        9
+      product_inquiry        0.8889    0.8889    0.8889        9
+               refund        0.8000    0.8889    0.8421        9
+self_harm_or_suicide_risk    1.0000    1.0000    1.0000       14
+    technical_support        0.8182    1.0000    0.9000        9
+              unknown        1.0000    0.8889    0.9412        9
 
-             accuracy                            1.0000      1191
-            macro avg        1.0000    1.0000    1.0000      1191
-         weighted avg        1.0000    1.0000    1.0000      1191
+             accuracy                            0.9213       89
+            macro avg        0.9236    0.9160    0.9164       89
+         weighted avg        0.9286    0.9213    0.9217       89
 ========================================================================================
 ```
-### 🧠 Accuracy Insights:
-* **Perfect 1.0000 F1-Scores:** The model correctly identified every single test example across all 9 classes.
-* **Zero Classification Bleeding:** High-risk boundaries like distinguishing a user timeline question (_"arrive"_) in `logistics` versus an invoice concern in `payment` are resolved.
-* **Proven Data Strategy:** These perfect scores prove that our upsampling, structural keyword anchoring, and contextual MLM augmentation stages successfully built ironclad semantic boundaries for the model.
+### 🧠 Classification Insights
+* **Strong Overall Performance:** 
+The model achieved 92.13% test accuracy and a 0.9164 macro F1-score across all nine intent categories.
+
+* **Safety Intent Performance:** 
+`self_harm_or_suicide_risk` achieved perfect precision, recall, and F1-score on this holdout test split.
+
+* **Strong General-Question Recognition:** 
+`general_question` achieved perfect recall, meaning all test examples in this class were identified.
+
+* **Areas for Further Improvement:** 
+The lowest class-level F1-score was observed for `refund` (0.8421), followed by `logistics`, `payment`, and `product_inquiry` (0.8889 each). These categories remain important targets for future boundary-focused dataset improvements.
+
+* **Balanced Evaluation:** Macro precision and macro recall were used to ensure that performance across all nine labels was considered equally, rather than allowing larger classes to dominate the overall result.
 
 ---
 
