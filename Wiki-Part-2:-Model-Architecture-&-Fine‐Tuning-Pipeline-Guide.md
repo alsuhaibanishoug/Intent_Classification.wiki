@@ -71,44 +71,44 @@ Below is an authentic execution log snapshot comparing the **TF-IDF + Multinomia
                                                                     | 
  Model Output Response JSON:                                        |  Model Output Response JSON:
  {                                                                  |  {
-     "predicted_intent": "complaint",                               |      "predicted_intent": "payment",
-     "confidence": 0.29,                                            |      "confidence": 0.98,
+     "predicted_intent": "technical_support",                       |      "predicted_intent": "payment",
+     "confidence": 0.3,                                             |      "confidence": 0.98,
      "top_3_intents": [                                             |      "top_3_intents": [
          {                                                          |          {
-             "intent": "complaint",                                 |              "intent": "payment",
-             "confidence": 0.29                                     |              "confidence": 0.98
+             "intent": "technical_support",                         |              "intent": "payment",
+             "confidence": 0.3                                      |              "confidence": 0.98
          },                                                         |          },
          {                                                          |          {
-             "intent": "technical_support",                         |              "intent": "technical_support",
-             "confidence": 0.26                                     |              "confidence": 0.02
+             "intent": "payment",                                   |              "intent": "logistics",
+             "confidence": 0.18                                     |              "confidence": 0.01
          },                                                         |          },
          {                                                          |          { 
-             "intent": "payment",                                   |              "intent": "complaint",
-             "confidence": 0.19                                     |              "confidence": 0.00
+             "intent": "complaint",                                 |              "intent": "complaint",
+             "confidence": 0.14                                     |              "confidence": 0.00
          }                                                          |          }
      ],                                                             |      ],
      "requires_human_review": true                                  |      "requires_human_review": false
  }                                                                  |  }
 -------------------------------------------------------------------   ------------------------------------------------------------------- 
- Enter a test customer phrase: This didn't work out at all, please  |   Enter a test customer phrase: This didn't work out at all, please 
- clear the charge and put the funds back on my card.                |   clear the charge and put the funds back on my card.
+ Enter a test customer phrase: Does the package include all         |   Enter a test customer phrase: Does the package include all 
+ required accessories?                                              |   required accessories?
                                                                     |
  Model Output Response JSON:                                        |   Model Output Response JSON:
  {                                                                  |   {
-     "predicted_intent": "refund",                                  |       "predicted_intent": "refund",
-     "confidence": 0.4,                                             |       "confidence": 1.0,
+     "predicted_intent": "logistics",                               |       "predicted_intent": "product_inquiry",
+     "confidence": 0.4,                                             |       "confidence": 0.99,
      "top_3_intents": [                                             |       "top_3_intents": [
          {                                                          |           {
-             "intent": "refund",                                    |               "intent": "refund",
-             "confidence": 0.4                                      |               "confidence": 1.0
+             "intent": "refund",                                    |               "intent": "product_inquiry",
+             "confidence": 0.4                                      |               "confidence": 0.99
          },                                                         |           },
          {                                                          |           {
-             "intent": "technical_support",                         |               "intent": "complaint",
-             "confidence": 0.22                                     |               "confidence": 0.0
+             "intent": "payment",                                   |               "intent": "complaint",
+             "confidence": 0.19                                     |               "confidence": 0.0
          },                                                         |           },
          {                                                          |           {
-             "intent": "payment",                                   |               "intent": "general_question",
-             "confidence": 0.15                                     |               "confidence": 0.0
+             "intent": "product_inquiry",                           |               "intent": "general_question",
+             "confidence": 0.11                                     |               "confidence": 0.0
          }                                                          |           }
      ],                                                             |       ],
      "requires_human_review": true                                  |       "requires_human_review": false
