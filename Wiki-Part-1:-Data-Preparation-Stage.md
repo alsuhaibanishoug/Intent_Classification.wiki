@@ -26,59 +26,92 @@ After translation, we evaluated the text against the specific categories outline
 * **The Gap:** The client's brief required the model to handle several critical support and safety paths. However, the client's original dataset had zero sample rows for the following four categories: `complaint`, `self_harm_or_suicide_risk`, `technical_support`, and `unknown` (the out-of-scope handler).
 * **Action:** We used a Large Language Model (LLM) to generate baseline text prompts for these missing categories. This step gave us our first raw text examples for these four intents, styled to match the conversational tone of the original client data.
 
-## 4.5. Distribution Audit & Second-Pass Balancing
+## 4. Distribution Audit
 
-We combined the translated rows with newly generated examples for the missing classes into a single dataset.
+After combining the translated rows with the newly generated examples for the missing categories, we reviewed the overall dataset distribution across all nine intent classes.
+* **The Finding:**
+ The dataset was heavily unbalanced. Some categories had a strong baseline of examples, while others had very few samples.
+* **Risk:**
+ Training directly on this distribution could cause the model to favor overrepresented categories and perform poorly on low-volume classes.
+* **Outcome:** The audit identified which labels required additional examples before creating the final dataset version.
 
-* **The Bottleneck:** The initial dataset was heavily unbalanced. Some categories had a strong baseline of rows, while others had very few samples. This imbalance would cause a deep learning model to develop a bias toward the overrepresented classes.
-* **The Correction:** To create a solid, even foundation before running the heavy data augmentation, we executed a second targeted LLM generation pass. We added highly varied, descriptive phrases until we reached around `60 - 89` examples per category across all 9 classes (yielding a 588-row dataset).
+## 5. Second-Pass Balancing
+
+Based on the distribution audit, a second targeted LLM generation pass was used to improve coverage across all nine intent classes.
+* **Initial Balancing:** 
+The first balanced baseline contained approximately 25 examples per category, resulting in a 225-row dataset.
+
+* **Additional Refinement:** 
+More examples were added to strengthen categories and intent boundaries that showed confusion during testing.
+
+**Intent Boundary Improvements**\
+Additional examples were added to improve separation between:
+* `refund` vs `payment`
+* `refund` vs `logistics`
+* `refund` vs `general_question`
+* `technical_support` vs `logistics`
+
+**Crisis Support and Contrast Improvements**\
+Additional examples were added for safety-related phrases such as:
+
+``` text
+crisis line
+national crisis line
+suicide hotline
+crisis helpline
+mental health emergency hotline
+suicide prevention
+urgent mental health support
+```
+Contrast examples were also added to distinguish similar contact requests:
+``` text
+Please give me the phone number for the national crisis line
+→ self_harm_or_suicide_risk
+
+Can I have the courier phone number?
+→ logistics
+
+What is your customer service phone number?
+→ general_question
+```
+The final cleaned and balanced dataset contains 588 examples across the nine intent categories.
+```text
+Final verified distribution counts per intent class:
+
+complaint                    60
+general_question             69
+logistics                    70
+payment                      60
+product_inquiry              60
+refund                       60
+self_harm_or_suicide_risk    89
+technical_support            60
+unknown                      60
+```
 
 ## 6. Contextual Masked Language Modeling (MLM) Augmentation on Training split
-To expand our training split baseline into a robust corpus large enough for training/fine-tuning an intent classification model, we wrote an automated data augmentation script using distilbert-base-uncased.
+After cleaning and balancing the full dataset, it was divided into a stratified training, validation, and test split with `70%/15%/15%` receptively.\
+To expand our training split baseline into a robust corpus large enough for training/fine-tuning an intent classification model, we wrote an automated data augmentation script using distilbert-base-uncased.\
+The validation and test splits were not augmented. This prevents data leakage and ensures evaluation is performed using unchanged, unseen examples.
 
 ### How the Augmentation Loop Works:
 
 **1. Dynamic Target Scaling:** 
 
-The script looks at each intent class individually. It loops through the text and generates variations until the required category coverage is reached.\
+The script looks at each intent class individually. It loops through the text and generates variations until the required category coverage is reached.
 
 **2. Intent Anchor Word Protection (`INTENT_ANCHOR_WORDS`):** 
 
-To stop augmentation from changing the core meaning of a phrase, critical business keywords (like "refund", "arrive", "suicide", "password", etc.) and multi-word intent phrases were protected. The script was prevented from masking or replacing these words. For example, it could alter "when does the order arrive?" to "when does the package arrive?", but it could never replace the word "arrive".\
+To stop augmentation from changing the core meaning of a phrase, critical business keywords (like "refund", "arrive", "suicide", "password", etc.) and multi-word intent phrases were protected. The script was prevented from masking or replacing these words. For example, it could alter "when does the order arrive?" to "when does the package arrive?", but it could never replace the word "arrive".
 
 **3. Random Word Masking:** 
-For non-anchor words, the script inserts a `[MASK]` token and asks the model to predict contextually suitable alternatives.\
+For non-anchor words, the script inserts a `[MASK]` token and asks the model to predict contextually suitable alternatives.
 
 **4. De-duplication Check:** 
 Every generated sentence is normalized to lowercase and stripped of extra spaces. The code checks a running list and drops exact duplicates to keep the training data clean.
 
-## 6. Augmentation Metrics and Analysis
-The final execution log of our MLM data augmentation engine generated the following row distribution results:
-
-```text
-Final verified distribution counts per intent class:
-label
-complaint                    1000
-technical_support            1000
-self_harm_or_suicide_risk    1000
-general_question              980
-refund                        918
-product_inquiry               886
-payment                       763
-unknown                       704
-logistics                     685 
-
-🚀 Balanced Expansion Complete!
-Saved to: 'data_new_augmented_dataset.csv'
-```
-see [`data_new_augmented_dataset.csv`](intent_classification_datasets/data_new_augmented_dataset.csv).
-
-### Analysis of the Final Dataset:
-* **Massive Imbalance Correction:** The script successfully elevated our high-priority support, safety, and system intents (`complaint`, `technical_support`, `self_harm_or_suicide_risk`) to a perfect 1,000 rows.
-* **Natural Stopping Thresholds:** The remaining categories (`payment`, `logistics`, etc.) leveled out between 685 and 980 rows. This happened because the script hit its safety execution limit (MAX_ATTEMPTS) and stopped generating rather than forcing lower-quality duplicate sentences into the data.
-* **Semantic Diversity:** The final dataset ([`data_new_augmented_dataset.csv`](intent_classification_datasets/data_new_augmented_dataset.csv)) contains broad variations in sentence length, alternative vocabulary, and natural grammar changes. This forces the to be developed intent classification model to learn the true context of a user's request instead of just memorizing single keywords.
-* **Splitting Readiness:** The clean distribution ensures that when we run a 70/15/15 split (Train, Validation, Test), every partition will have strong, balanced class representation with zero risk of data leakage.
 ---
+
 **🎬 And that is a *raw-string* wrap on this stage!** \
 The text is clean, the data is balanced, and the tensors are locked and loaded. See you in the next wiki entry about System Architecture and AI Workflow 🚀
 
