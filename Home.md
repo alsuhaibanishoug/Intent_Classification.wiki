@@ -60,6 +60,6 @@ This technical wiki is broken down into three logical phases. Click on any secti
 ## 📂 Quick-Access Repository Directory
 
 If you want to view the source code directly from the main code branch, explore these file groupings:
-*   📁 **[`intent_classification_datasets/`](https://github.com/alsuhaibanishoug/Intent_Classification/tree/16aa58e111bb0df9a7882af9ce9fa26cd0237992/intent_classification_datasets)**: Tracks the full file-by-file dataset evolution from the original raw audit up to the final split.
-*   📁 **[`notebooks/`](https://github.com/alsuhaibanishoug/Intent_Classification/tree/16aa58e111bb0df9a7882af9ce9fa26cd0237992/Notebooks)**: Contains our notebook for the fine-tuning process.
-*   📄 **[`predict.py`](https://github.com/alsuhaibanishoug/Intent_Classification/blob/16aa58e111bb0df9a7882af9ce9fa26cd0237992/predict.py)**: The live, interactive CLI inference environment.
+*   📁 **[`intent_classification_datasets/`](https://github.com/alsuhaibanishoug/Intent_Classification/tree/main/intent_classification_datasets)**: Tracks the full file-by-file dataset evolution from the original raw audit up to the final split.
+*   📁 **[`notebooks/`](https://github.com/alsuhaibanishoug/Intent_Classification/tree/main/notebooks)**: Contains our notebook for the fine-tuning process.
+*   📄 **[`predict.py`](https://github.com/alsuhaibanishoug/Intent_Classification/blob/main/predict.py)**: The live, interactive CLI inference environment.
