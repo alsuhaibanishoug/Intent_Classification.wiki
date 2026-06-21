@@ -6,41 +6,60 @@ Before committing to deep learning optimization loops, we conducted an initial t
 
 | Architecture Path | Pros | Cons | Decision Verdict |
 | :--- | :--- | :--- | :--- |
-| **Classical ML Baselines** *(TF-IDF + Logistic Regression)* | • Ultra-lightweight<br>• Sub-millisecond latency<br>• Zero GPU overhead | • Fails on complex context<br>• Confuses semantic overlap<br>• Hard to catch multi-intents | **REJECTED** |
-| **Deep Learning Models** *(Custom Bi-LSTM / CNN)* | • Better sequence tracking<br>• Flexible structure | • Massive data requirement<br>• Overfits easily on small text rows<br>• Higher training compute | **REJECTED** |
-| **Pre-trained Transformers** *(`distilbert-base-uncased`)* | • High structural accuracy<br>• Native context understanding<br>• Performs well on small datasets | • Heavy initial size overhead<br>• Complex pipeline setup | **SELECTED ✅** |
+| **Classical ML Baselines** *(TF-IDF + Multinomial Naive Bayes)* | • Ultra-lightweight<br>• Fast CPU inference<br>• Simple training pipeline | • More dependent on keyword overlap<br>• Can struggle with contextual phrasing<br>• Less robust to unseen wording | **BASELINE FOR COMPARISON** |
+| **Deep Learning Models** *(Custom Bi-LSTM / CNN)* | • Better sequence tracking<br>• Flexible structure | • Larger data requirement<br>• Can overfit on small text datasets<br>• Higher training compute | **NOT SELECTED** |
+| **Pre-trained Transformers** *(`distilbert-base-uncased`)* | • Strong contextual understanding<br>• Performs well on smaller datasets through transfer learning<br>• Better handling of semantically similar intents | • Larger model size<br>• More complex training and deployment pipeline | ** SELECTED ✅** |
+
 
 #### The Strategic Trade-Off
-When text training rows are scarce, training network embeddings from scratch causes the architecture to hallucinate or collapse into aggressive overfitting. The Transformer architecture allows us to leverage **Transfer Learning**. By initializing a model already pre-trained on billions of English sentences (`distilbert-base-uncased`), the network already understands general language mechanics. We only need to tune the topmost layers to recognize our specific 9 target storefront categories.
 
-To meet our strict performance parameters, we selected **DistilBERT**:
-*   **Latency Optimized:** It delivers 60% faster inference execution speeds than standard BERT on consumer CPUs.
-*   **Cost Efficient:** It retains 95% of standard BERT's cognitive semantic accuracy while maintaining a 40% smaller physical memory footprint (around 268MB), heavily dropping local RAM hosting costs.
+When text training rows are limited, training network embeddings from scratch can lead to overfitting. The Transformer architecture allows us to leverage **Transfer Learning**. By initializing a model already pre-trained on large English corpora (`distilbert-base-uncased`), the network already understands general language mechanics. We only need to fine-tune the classification layers to recognize our specific 9 target storefront categories.
+
+To meet the project performance requirements, we selected **DistilBERT**:
+
+* **Latency Optimized:** DistilBERT is a smaller transformer model designed for faster inference than standard BERT.
+* **Cost Efficient:** It has fewer parameters than standard BERT while retaining strong language-understanding performance.
 
 
-## 🔬 Empirical Discovery: The Over-Optimization & Inference Failure of Classical ML
+## 🔬 Classical Machine Learning Baseline
 
-Before finalizing our production pipeline on a Transformer-based architecture, we conducted baseline benchmarking experiments using a classical Machine Learning model **Multinomial Naïve Bayes**. 
+Before finalizing our production pipeline on a Transformer-based architecture, we conducted baseline benchmarking experiments using **TF-IDF + Multinomial Naive Bayes**, a classical Machine Learning model. 
 
-While the models appeared flawless during offline evaluation, the performance collapsed during live, out-of-distribution inference testing. This failure became our core justification for transitioning to a deep-learning paradigm.
+The baseline is not intended to replace DistilBERT. It provides a simple reference point for comparing:
 
+- Classification quality
+- Training complexity
+- Inference speed
+- Performance on short keyword-based messages
+
+Both models were trained and evaluated using the same. fixed dataset split, using the same splits ensures that performance differences are caused by the model approach rather than different training or test data.
+
+### 🎯 Baseline Comparison Purpose
+Naive Bayes is expected to perform well on direct keyword-based requests, such as:
+``` text
+I want a refund
+Where is my order?
+My payment failed
+```
+However, `DistilBERT` is expected to perform better when the meaning depends on the full sentence context, such as:
+```text
+Please give me the phone number for the national crisis line
+```
+This distinction is important because individual words such as `line`, `number`, or `support` may appear in multiple intent categories.
+
+
+---
 ### 📊 The Training Illusion vs. Real-World Failure
 
-During the validation phase, the classical classifiers were trained on our processed and augmented training datasets. The static metrics indicated complete mastery over the dataset:
+During the validation phase, the classical classifier was trained on our processed and augmented training dataset, obtaining he following results:
 
-*   **Training Accuracy:** `0.9965`
-*   **Validation Accuracy:** `0.9958`
-*   **Holdout Test Accuracy:** `0.9908`
-
-However, when subjected to live interactive user inputs inside `predict.py`, the system suffered from severe behavioral defects:
-
-1.  **Extreme Under-Confidence:** Even when a live query was categorized into the correct target intent bucket, the winning confidence scores were exceptionally flat—frequently hovering between `0.17` and `0.57`. This fell far below our operational `requires_human_review` threshold of `0.75`, effectively flagging 100% of standard production traffic for manual human review.
-2.  **Catastrophic Mislabeling:** When users entered queries utilizing altered phrasing styles, corporate prose, or technical jargon, the model broke down, routing intents like `return` or `payment` queries into unrelated generic buckets.
+*   **Validation Accuracy:** `0.7386`
+*   **Holdout Test Accuracy:** `0.6966`
 
 
 ### 💻 Comparative Inference Case Study: Classical ML vs. DistilBERT
 
-Below is an authentic execution log snapshot comparing the uncalibrated, keyword-dependent predictions of **Naïve Bayes** against our fine-tuned **DistilBERT** engine.
+Below is an authentic execution log snapshot comparing the **TF-IDF + Multinomial Naive Bayes** against our fine-tuned **DistilBERT** engine.
 
 ```text
 -------------------------------------------------------------------   -------------------------------------------------------------------
@@ -77,7 +96,7 @@ Below is an authentic execution log snapshot comparing the uncalibrated, keyword
  Model Output Response JSON:                                        |   Model Output Response JSON:
  {                                                                  |   {
      "predicted_intent": "refund",                                  |       "predicted_intent": "refund",
-     "confidence": 0.0.4,                                           |       "confidence": 1.0,
+     "confidence": 0.4,                                             |       "confidence": 1.0,
      "top_3_intents": [                                             |       "top_3_intents": [
          {                                                          |           {
              "intent": "refund",                                    |               "intent": "refund",
@@ -98,19 +117,18 @@ Below is an authentic execution log snapshot comparing the uncalibrated, keyword
 
 ```
 
-### 🎯 The Verdict: Structural Context over Word-Matching
-
-This empirical experiment proved that classical machine learning models suffer from severe **covariate shift**—they are accurate but incredibly fragile when real-world human phrasing deviates from the training vocabulary. 
-
-
 # 🛠️ The End-to-End AI/ML Engineering Workflow
 This visual overview maps our production training and local inference workflow pipeline from text file loading to live customer client response execution.
 
+
 ``` text
-       [ final_augmented_dataset.csv ]
+       [ Cleaned and Balanced Dataset ]
                       │
                       ▼
-     [ Stratified Train/Val/Test Split ] (70 / 15 / 15 Layout)
+      [ Fixed Stratified c/Val/Test Split ] (70 / 15 / 15 Layout)
+                      │
+                      ▼
+ [ Training-Only MLM Augmentation on train.csv ]
                       │
                       ▼
       [ Integer Label Encoder Pipeline ] (e.g., "refund" ──> 5)
@@ -122,40 +140,72 @@ This visual overview maps our production training and local inference workflow p
       [ PyTorch Numeric Tensor Batching ]
                       │
                       ▼
-┌─────────────────────┴───────────────────────────────────────────────────────────────────────────────────────┐
-│  GRADIENT FINE-TUNING LOOP (T4 GPU Acceleration Environment)                                                │
-│                                                                                                             │
-│  [ Epoch 1 ] ──> Loss: 0.020253 ──> Eval Loss: 0.013832 ──> Accuracy: 0.999160 ──> Status: Initial          │
-│  [ Epoch 2 ] ──> Loss: 0.003580 ──> Eval Loss: 0.003519 ──> Accuracy: 0.999160 ──> Status: Improving        │
-│  [ Epoch 3 ] ──> Loss: 0.001805 ──> Eval Loss: 0.002394 ──> Accuracy: 0.999160 ──> Status: OPTIMAL STEP ✅  │
-│  [ Epoch 4 ] ──> Loss: 0.001310 ──> Eval Loss: 0.002589 ──> Accuracy: 0.999160 ──> Status: Overshooting     │
-│  [ Epoch 5 ] ──> Loss: 0.000990 ──> Eval Loss: 0.002199 ──> Accuracy: 0.999160 ──> Status: Fluctuating      │
-│  [ Epoch 6 ] ──> Loss: 0.000942 ──> Eval Loss: 0.002187 ──> Accuracy: 0.999160 ──> Status: Final Checkpoint |
-|                                                                                                             |
-│  * Automatically reloads Best Epoch Checkpoint State                                                        │
-└─────────────────────┬───────────────────────────────────────────────────────────────────────────────────────┘
+┌─────────────────────┴────────────────────────────────────────────────────────┐
+│  GRADIENT FINE-TUNING LOOP                                                   │
+│                                                                              │
+│  [ Train on train.csv ]                                                      │
+│  [ Validate on validation.csv after each epoch ]                             │
+│  [ Monitor selected validation metric ]                                      │
+│  [ Apply early stopping when validation performance does not improve ]       │
+│  [ Reload the best checkpoint at the end of training ]                       │
+└─────────────────────┬────────────────────────────────────────────────────────┘
                       │
                       ▼
-          [ model.save_pretrained() ] ──> Compiles clean config.json & weights
+          [ model.save_pretrained() ] ──> Saves model configuration and weights
                       │
                       ▼
-         [ Local Deployment Workflow ] 
+         [ Holdout Test Evaluation using test.csv ]
+                      │
+                      ▼
+         [ Local Deployment Workflow ]
                       │
                       ▼
    [ Post-Processing Softmax Layer ] ──> Generates Top 3 Sorted Intents
                       │
                       ▼
   [ Production JSON Output Payload ] ──> "requires_human_review": true / false
+
 ```
+
 # 🎛️ Hyperparameter Regularization & Overfitting Protections
+
 Because our expanded dataset contains contextually generated variations, an unregularized Transformer will quickly begin to memorize unique words rather than learning broad concepts. We configured specific training boundaries within the Hugging Face TrainingArguments to prevent this behavior.
-#### 1. Weight Decay (`weight_decay=0.1`)
-Standard fine-tuning settings often set weight decay to `0.01`. We multiplied this penalty parameter by 10, locking it in at `0.1`. This introduces an \(L_{2}\) regularization penalty to the model’s loss function, forcing the neural network to keep its internal mathematical connection weights as close to zero as possible. This stops individual nodes from fixating too strongly on specific keywords.
-#### 2. Learning Rate Moderation (`learning_rate=2e-5`)
-We tuned our learning rate down to a highly stable, conservative `2e-5`. A higher learning rate risk causing **catastrophic forgetting**, where the model overwrites its massive pre-trained English language context library to force-fit the small training data patterns.
-#### 3. Early Stopping Callback (`early_stopping_patience=2`)
-We integrated the `EarlyStoppingCallback` as a permanent optimization monitor during the training runtime loop. We configured `metric_for_best_model="eval_loss"` and `greater_is_better=False`, switching our tracking priority from standard validation accuracy to validation loss.\
-If the model updates its training parameters to the point where its validation loss ticks upward for **2 consecutive epochs,** the callback immediately cuts off training, intercepts further iterations, and reverts the model back to the state with the lowest recorded error.
+
+#### 1. Weight Decay (`weight_decay=0.01`)
+
+Weight decay is used as a regularization technique to reduce the risk of the model memorizing individual training phrases instead of learning broader intent patterns.
+
+#### 2. Learning Rate Moderation (`learning_rate=3e-5`)
+
+A conservative learning rate is used during fine-tuning to reduce the risk of catastrophic forgetting, where the model overwrites useful pre-trained language knowledge while adapting to the smaller intent-classification dataset.
+
+#### 3. Early Stopping Callback (`early_stopping_patience=3`)
+
+The `EarlyStoppingCallback` is used to monitor validation performance during training.
+The training workflow includes:
+``` text
+eval_strategy="epoch"
+save_strategy="epoch"
+load_best_model_at_end=True
+metric_for_best_model="macro_f1"
+greater_is_better=True
+```
+The model is evaluated after each epoch, and the best checkpoint is selected using validation macro F1.
+Early stopping ends training when the selected validation metric does not improve for the configured number of consecutive evaluation rounds.
+
+#### 4. Evaluation Metrics
+The final model evaluation includes:
+* Accuracy
+* Macro precision
+* Macro recall
+* Macro F1-score
+* Macro ROC-AUC
+* Weighted ROC-AUC
+* Class-level precision, recall, and F1-score
+* Confusion matrix
+* Misclassified examples and misclassification pairs
+* Local inference latency statistics
+Macro metrics are especially important because they treat all nine intent categories equally, including lower-volume or safety-related categories.
 
 ---
 
