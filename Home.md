@@ -47,7 +47,7 @@ This technical wiki is broken down into three logical phases. Click on any secti
 *   **Data Synthesis & Augmentation:** Running Zero-Shot category generation to handle empty classes, followed by Contextual Masked Language Modeling (MLM) to safely scale the training footprint.
 
 ### 🏗️ [Wiki Part 2: Model Architecture & Fine‐Tuning Pipeline Guide](https://github.com/alsuhaibanishoug/Intent_Classification/wiki/Wiki-Part-2:-Model-Architecture-&-Fine%E2%80%90Tuning-Pipeline-Guide)
-*   **The Paradigm Selection:** Why we rejected classical machine learning baselines (Naive Bayes, Logistic Regression) after they collapsed during live out-of-distribution text inference testing.
+* **The Paradigm Selection:** We compared Classical ML, Deep Learning, and Transformer models, selecting DistilBERT for its balance of contextual understanding and efficient inference.
 *   **Transfer Learning Loop:** Configuring DistilBERT parameters with Weight Decay regularizers and early stopping circuit breakers to defend against text memorization.
 
 ### 📊 [Wiki Part 3: Local Evaluation & Latency Benchmarks Guide](https://github.com/alsuhaibanishoug/Intent_Classification/wiki/Wiki-Part-3:-Local-Evaluation-&-Latency-Benchmarks-Guide)
