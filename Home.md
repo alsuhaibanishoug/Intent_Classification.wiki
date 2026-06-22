@@ -62,3 +62,5 @@ This technical wiki is broken down into three logical phases. Click on any secti
 If you want to view the source code directly from the main code branch, explore these file groupings:
 *   📁 **[`notebooks/`](https://github.com/alsuhaibanishoug/Intent_Classification/tree/main/notebooks)**: Contains our notebook for the fine-tuning process.
 *   📄 **[`predict.py`](https://github.com/alsuhaibanishoug/Intent_Classification/blob/main/predict.py)**: The live, interactive CLI inference environment.
+*   📄 **[`evaluate_model.py`](https://github.com/alsuhaibanishoug/Intent_Classification/blob/main/evaluate_model.py)**: Where latency benchmarking & performance reporting scripts is.
+* **[`ui_app.py`](https://github.com/alsuhaibanishoug/Intent_Classification/blob/main/ui_app.py)**: Where streamlit web interface is.
