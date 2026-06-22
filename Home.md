@@ -30,10 +30,10 @@ Our core objective was to architect a high-performance, low-latency, and cost-ef
 ## 📈 Executive Performance Snapshot
 
 *   **Production Architecture:** Fine-tuned Transformer (`distilbert-base-uncased`)
-*   **Final Holdout Test Accuracy:** `0.9213` (92% precision and 91% recall across all 9 target intents)
-*   **Average CPU Latency:** `4.74 ms` on a standard consumer laptop CPU
-*   **P95 Operational Line:** `5.88 ms` (95% of customer phrases process in under 6ms)
-*   **Core Throughput:** ~210 live requests per second per CPU core
+*   **Final Holdout Test Accuracy:** `0.9492` (92% precision and 91% recall across all 9 target intents)
+*   **Average CPU Latency:** `4.12 ms` on a standard consumer laptop CPU
+*   **P95 Operational Line:** `5.17 ms` (95% of customer phrases process in under 6ms)
+*   **Core Throughput:** ~243 live requests per second per CPU core
 
 ---
 
