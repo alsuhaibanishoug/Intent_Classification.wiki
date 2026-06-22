@@ -11,9 +11,9 @@ The data preparation followed a 6-step pipeline to ensure the text matched our t
 ```
 ## 1. Multilingual Translation Phase
 
-* Baseline Asset: The original raw dataset provided by the client was written entirely in Chinese.
-* Action: We translated all raw user queries, support notes, and text fields into English.
-* Reasoning: Doing the translation at the very beginning allowed us to use standard, high-performance base models (like `distilbert-base-uncased`) and open-source English NLP processing libraries.
+* **Baseline Asset:** The original raw dataset provided by the client was written entirely in Chinese.
+* **Action:** We translated all raw user queries, support notes, and text fields into English.
+* **Reasoning:** Doing the translation at the very beginning allowed us to use standard, high-performance base models (like `distilbert-base-uncased`) and open-source English NLP processing libraries.
 
 ## 2. Structural Audit & Relabeling
 
