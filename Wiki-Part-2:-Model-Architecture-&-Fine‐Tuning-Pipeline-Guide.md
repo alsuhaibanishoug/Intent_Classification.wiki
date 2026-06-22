@@ -6,7 +6,7 @@ Before committing to deep learning optimization loops, we conducted an initial t
 
 | Architecture Path | Pros | Cons | Decision Verdict |
 | :--- | :--- | :--- | :--- |
-| **Classical ML Baselines** *(TF-IDF + Multinomial Naive Bayes)* | • Ultra-lightweight<br>• Fast CPU inference<br>• Simple training pipeline | • More dependent on keyword overlap<br>• Can struggle with contextual phrasing<br>• Less robust to unseen wording | **BASELINE FOR COMPARISON** |
+| **Classical ML Baselines** *(TF-IDF + Multinomial Naive Bayes)* | • Ultra-lightweight<br>• Fast CPU inference<br>• Simple training pipeline | • More dependent on keyword overlap<br>• Can struggle with contextual phrasing<br>• Less robust to unseen wording | **NOT SELECTED** |
 | **Deep Learning Models** *(Custom Bi-LSTM / CNN)* | • Better sequence tracking<br>• Flexible structure | • Larger data requirement<br>• Can overfit on small text datasets<br>• Higher training compute | **NOT SELECTED** |
 | **Pre-trained Transformers** *(`distilbert-base-uncased`)* | • Strong contextual understanding<br>• Performs well on smaller datasets through transfer learning<br>• Better handling of semantically similar intents | • Larger model size<br>• More complex training and deployment pipeline | ** SELECTED ✅** |
 
@@ -20,102 +20,7 @@ To meet the project performance requirements, we selected **DistilBERT**:
 * **Latency Optimized:** DistilBERT is a smaller transformer model designed for faster inference than standard BERT.
 * **Cost Efficient:** It has fewer parameters than standard BERT while retaining strong language-understanding performance.
 
-
-## 🔬 Classical Machine Learning Baseline
-
-Before finalizing our production pipeline on a Transformer-based architecture, we conducted baseline benchmarking experiments using **TF-IDF + Multinomial Naive Bayes**, a classical Machine Learning model. 
-
-The baseline is not intended to replace DistilBERT. It provides a simple reference point for comparing:
-
-- Classification quality
-- Training complexity
-- Inference speed
-- Performance on short keyword-based messages
-
-Both models were trained and evaluated using the same. fixed dataset split, using the same splits ensures that performance differences are caused by the model approach rather than different training or test data.
-
-### 🎯 Baseline Comparison Purpose
-Naive Bayes is expected to perform well on direct keyword-based requests, such as:
-``` text
-I want a refund
-Where is my order?
-My payment failed
-```
-However, `DistilBERT` is expected to perform better when the meaning depends on the full sentence context, such as:
-```text
-Please give me the phone number for the national crisis line
-```
-This distinction is important because individual words such as `line`, `number`, or `support` may appear in multiple intent categories.
-
-
 ---
-### 📊 The Training Illusion vs. Real-World Failure
-
-During the validation phase, the classical classifier was trained on our processed and augmented training dataset, obtaining he following results:
-
-*   **Validation Accuracy:** `0.7386`
-*   **Holdout Test Accuracy:** `0.6966`
-
-
-### 💻 Comparative Inference Case Study: Classical ML vs. DistilBERT
-
-Below is an authentic execution log snapshot comparing the **TF-IDF + Multinomial Naive Bayes** against our fine-tuned **DistilBERT** engine.
-
-```text
--------------------------------------------------------------------   -------------------------------------------------------------------
-
-| CLASSICAL ML INFERENCE                                          |   | TRANSFORMER DISTILBERT INFERENCE                               |
--------------------------------------------------------------------   -------------------------------------------------------------------
- Enter a test customer phrase: Your checkout system ate my balance  |  Enter a test customer phrase: Your checkout system ate my balance 
- but didn't hand over a receipt.                                    |  but didn't hand over a receipt.
-                                                                    | 
- Model Output Response JSON:                                        |  Model Output Response JSON:
- {                                                                  |  {
-     "predicted_intent": "technical_support",                       |      "predicted_intent": "payment",
-     "confidence": 0.3,                                             |      "confidence": 0.98,
-     "top_3_intents": [                                             |      "top_3_intents": [
-         {                                                          |          {
-             "intent": "technical_support",                         |              "intent": "payment",
-             "confidence": 0.3                                      |              "confidence": 0.98
-         },                                                         |          },
-         {                                                          |          {
-             "intent": "payment",                                   |              "intent": "logistics",
-             "confidence": 0.18                                     |              "confidence": 0.01
-         },                                                         |          },
-         {                                                          |          { 
-             "intent": "complaint",                                 |              "intent": "complaint",
-             "confidence": 0.14                                     |              "confidence": 0.00
-         }                                                          |          }
-     ],                                                             |      ],
-     "requires_human_review": true                                  |      "requires_human_review": false
- }                                                                  |  }
--------------------------------------------------------------------   ------------------------------------------------------------------- 
- Enter a test customer phrase: Does the package include all         |   Enter a test customer phrase: Does the package include all 
- required accessories?                                              |   required accessories?
-                                                                    |
- Model Output Response JSON:                                        |   Model Output Response JSON:
- {                                                                  |   {
-     "predicted_intent": "logistics",                               |       "predicted_intent": "product_inquiry",
-     "confidence": 0.4,                                             |       "confidence": 0.99,
-     "top_3_intents": [                                             |       "top_3_intents": [
-         {                                                          |           {
-             "intent": "refund",                                    |               "intent": "product_inquiry",
-             "confidence": 0.4                                      |               "confidence": 0.99
-         },                                                         |           },
-         {                                                          |           {
-             "intent": "payment",                                   |               "intent": "complaint",
-             "confidence": 0.19                                     |               "confidence": 0.0
-         },                                                         |           },
-         {                                                          |           {
-             "intent": "product_inquiry",                           |               "intent": "general_question",
-             "confidence": 0.11                                     |               "confidence": 0.0
-         }                                                          |           }
-     ],                                                             |       ],
-     "requires_human_review": true                                  |       "requires_human_review": false
- }                                                                  |   }
-------------------------------------------------------------------     ------------------------------------------------------------------ 
-
-```
 
 # 🛠️ The End-to-End AI/ML Engineering Workflow
 This visual overview maps our production training and local inference workflow pipeline from text file loading to live customer client response execution.
@@ -125,7 +30,7 @@ This visual overview maps our production training and local inference workflow p
        [ Cleaned and Balanced Dataset ]
                       │
                       ▼
-      [ Fixed Stratified c/Val/Test Split ] (70 / 15 / 15 Layout)
+      [ Fixed Stratified Training/Val/Test Split ] (70 / 15 / 15 Layout)
                       │
                       ▼
  [ Training-Only MLM Augmentation on train.csv ]
