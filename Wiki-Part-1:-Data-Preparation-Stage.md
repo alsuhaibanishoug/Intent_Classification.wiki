@@ -90,7 +90,7 @@ unknown                      60
 ```
 
 ## 6. Contextual Masked Language Modeling (MLM) Augmentation on Training split
-After cleaning and balancing the full dataset, it was divided into a stratified training, validation, and test split with `70%/15%/15%` receptively.\
+After cleaning and balancing the full dataset, it was divided into a stratified training, and validation-test split with `80%/20%` receptively.\
 To expand our training split baseline into a robust corpus large enough for training/fine-tuning an intent classification model, we wrote an automated data augmentation script using distilbert-base-uncased.\
 The validation and test splits were not augmented. This prevents data leakage and ensures evaluation is performed using unchanged, unseen examples.
 
