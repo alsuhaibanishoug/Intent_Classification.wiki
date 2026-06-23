@@ -30,7 +30,7 @@ This visual overview maps our production training and local inference workflow p
        [ Cleaned and Balanced Dataset ]
                       │
                       ▼
-      [ Fixed Stratified Training/Val/Test Split ] (70 / 15 / 15 Layout)
+      [ Stratified Training/Val-Test Split ] (80 / 20 Layout)
                       │
                       ▼
  [ Training-Only MLM Augmentation on train.csv ]
@@ -49,7 +49,7 @@ This visual overview maps our production training and local inference workflow p
 │  GRADIENT FINE-TUNING LOOP                                                   │
 │                                                                              │
 │  [ Train on train.csv ]                                                      │
-│  [ Validate on validation.csv after each epoch ]                             │
+│  [ Validate on validation-testing.csv after each epoch ]                     │
 │  [ Monitor selected validation metric ]                                      │
 │  [ Apply early stopping when validation performance does not improve ]       │
 │  [ Reload the best checkpoint at the end of training ]                       │
@@ -57,9 +57,6 @@ This visual overview maps our production training and local inference workflow p
                       │
                       ▼
           [ model.save_pretrained() ] ──> Saves model configuration and weights
-                      │
-                      ▼
-         [ Holdout Test Evaluation using test.csv ]
                       │
                       ▼
          [ Local Deployment Workflow ]
@@ -76,11 +73,11 @@ This visual overview maps our production training and local inference workflow p
 
 Because our expanded dataset contains contextually generated variations, an unregularized Transformer will quickly begin to memorize unique words rather than learning broad concepts. We configured specific training boundaries within the Hugging Face TrainingArguments to prevent this behavior.
 
-#### 1. Weight Decay (`weight_decay=0.01`)
+#### 1. Weight Decay (`weight_decay=0.1`)
 
 Weight decay is used as a regularization technique to reduce the risk of the model memorizing individual training phrases instead of learning broader intent patterns.
 
-#### 2. Learning Rate Moderation (`learning_rate=3e-5`)
+#### 2. Learning Rate Moderation (`learning_rate=2e-5`)
 
 A conservative learning rate is used during fine-tuning to reduce the risk of catastrophic forgetting, where the model overwrites useful pre-trained language knowledge while adapting to the smaller intent-classification dataset.
 
